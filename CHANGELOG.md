@@ -11,6 +11,70 @@ baselines behind them.
 
 ---
 
+## 2026-12-11
+
+### v1.0.16 — dependency security update (Astro 6 → 7), closes all Dependabot alerts
+
+All 98 open Dependabot alerts were against `astro/pnpm-lock.yaml` /
+`astro/package.json`. Several had no fix on the Astro 6 line, so closing them
+meant the Astro 7 major.
+
+- **Direct bumps** — `astro` 6.3.7 → 7.5.0, `@astrojs/vue` 6 → 7.1.7,
+  `@astrojs/sitemap` 3.7.7, `@astrojs/check` 0.9.12, `sharp` 0.34.5 → 0.35.6,
+  `dompurify` 3.4.5 → 3.5.1, `markdown-it` 14.3.3, `zod` 4.6.7, `vue` 3.5.47,
+  `tailwindcss` / `@tailwindcss/vite` 4.3.5, `happy-dom` 20 → 21.0.4,
+  `vitest` 4.1.12.
+- **Transitive** — picked up by the lockfile refresh: `vite` 7 → 8,
+  `devalue`, `svgo`, `smol-toml`, `postcss`, `nanoid`, `fast-uri`, `esbuild`,
+  `browserslist`, `linkify-it`, `@babel/core`, `source-map-js`. `js-yaml` is no
+  longer installed at all (Astro 7 dropped the remark pipeline by default).
+- **Node** — Astro 7 needs Node ≥ 22.23.4. `.nvmrc` and `NODE_VERSION` in
+  `netlify.toml` go 22.22.2 → 22.24.0; `engines.node` is now `>=22.23.4`.
+- **`src/lib/markdown.ts` now sanitises on jsdom, not happy-dom** — from
+  DOMPurify 3.4.18 on, a happy-dom window turns `DOMPurify.sanitize()` into a
+  silent no-op: `<script>` and `on*` attributes pass through and none of our
+  hooks (iframe allow-list, trailing-slash links, CMS image rewrite) run. The
+  unit tests caught it (21 failures). jsdom is the only server DOM DOMPurify
+  supports; added `jsdom` + `@types/jsdom`. happy-dom stays as the Vitest
+  environment only.
+- **`compressHTML: true` pinned in `astro.config.ts`** — Astro 7 changed the
+  default to `'jsx'`, which drops the space between adjacent inline elements.
+  Pinning keeps the Astro 6 output.
+- **`HomePhotoBoxes.astro`** — two HTML comments inside a `{…map()}` expression
+  became JSX comments; the Astro 7 checker parsed the `<h2>`/`<h3>` mentioned in
+  the comment text as markup and failed `astro check`.
+- **`typescript` added as a devDependency** — `astro check` needs it at the
+  project root and was prompting to install it.
+
+Verified against a build of the previous commit: all 28 HTML files have the
+same text and the same element tree (only two scoped-style hash ids differ),
+`searchIndex.json` and the sitemap are byte-identical. `pnpm test` 129/129,
+`astro check` 0/0/0. `pnpm test:e2e` has the same 33 failures before and after
+(funding-redirect, splash-card, Plausible and search specs — stale tests, not
+touched here).
+
+Heads-up: under an AI agent or other non-interactive shell, Astro 7's
+`astro preview` detaches into the background (`astro preview stop` ends it),
+which makes Playwright's `webServer` report "exited early" on a cold start.
+
+### v1.0.15 — rename the project to `icjia-r3-astro`
+
+The project had three names: the GitHub repo was `ICJIA/icjia-r3-astro-2026`,
+the local working folder was `icjia-r3-v5-nuxt` (left over from the Nuxt era),
+and the package was `icjia-r3-astro`. All three are now `icjia-r3-astro`.
+
+- **GitHub** — repo renamed to `ICJIA/icjia-r3-astro`. GitHub redirects the old
+  URL, for both the web and git.
+- **Live links updated** — `MIGRATION_PLAYBOOK.md`, `docs/PDF_SEARCH_DESIGN.md`,
+  `astro/scripts/generate-a11y-report.mjs` (two links in the generated report)
+  and `astro/src/pages/documentation/accessibility/index.astro`.
+- **Left as written** — earlier entries in this file, and the old folder path
+  inside `docs/superpowers/plans/` and `docs/superpowers/specs/`. Those are
+  dated records of what was true at the time.
+
+No behaviour change: the only built output that differs is the repo name shown
+on `/documentation/accessibility/`.
+
 ## 2026-09-01
 
 ### v1.0.14 — move the changelog to the repo root

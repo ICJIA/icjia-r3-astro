@@ -14,18 +14,19 @@ import MarkdownIt from 'markdown-it';
 import anchor from 'markdown-it-anchor';
 import attrs from 'markdown-it-attrs';
 import createDOMPurify from 'dompurify';
-import { Window } from 'happy-dom';
+import { JSDOM } from 'jsdom';
 import { getCmsImage } from './cmsImage';
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: false })
   .use(attrs)
   .use(anchor, { permalink: false });
 
-const window = new Window();
-// happy-dom 20.x's Window type doesn't structurally satisfy DOMPurify's
-// `WindowLike`. Double cast is the canonical workaround; reassess when
-// happy-dom's types converge.
-const DOMPurify = createDOMPurify(window as unknown as Window & typeof globalThis);
+// jsdom, not happy-dom: DOMPurify only supports jsdom on the server, and from
+// DOMPurify 3.4.18 on a happy-dom window makes `sanitize()` a silent no-op —
+// `<script>` and `on*` attributes pass through and no hook below runs. Do not
+// swap this back without re-running tests/unit/markdown.test.ts.
+const { window } = new JSDOM('');
+const DOMPurify = createDOMPurify(window);
 
 // Path anchor `\/` is intentional — bare `https://arcgis.com` (no path) is
 // rejected because a valid embed URL always has a path component.
