@@ -15,7 +15,7 @@ first on the Astro 7 stack (v1.0.16).
 | | Count |
 |---|---|
 | Findings in this repo | **5** — 1 medium, 4 low. **All fixed in v1.0.19.** |
-| Open items in this repo | 4 — all low or informational, listed with recommendations |
+| Open items in this repo | 4 — all low or informational, listed with recommendations. One (O3) was addressed in v1.0.20 |
 | Findings on the CMS / mail backends | 6 — 2 medium, 3 low, 1 informational. **Not fixable here**; reported privately, details withheld |
 | Controls tested and holding | 14 |
 
@@ -158,7 +158,7 @@ is a recorded one.
 |---|---|---|---|
 | O1 | `script-src` allows `'unsafe-inline'` | Low | This is why F1 was exploitable despite a CSP. The site has a handful of inline scripts (JSON-LD, the layout script, Plausible). Moving to hashes or nonces would make the CSP a real second layer against any future injection. Worth a dedicated change with a Deploy Preview check. |
 | O2 | Build fetches any `http(s)://….pdf` URL found in a CMS body | Low | `src/lib/pdfText.ts` downloads and parses every PDF link at build time, from any host, including plain `http`. A CMS author can make the Netlify build fetch an arbitrary URL. All 15 PDFs indexed today are on `*.icjia-api.cloud`; restricting to `https` and an allow-list of hosts would close it at the cost of not indexing PDFs hosted elsewhere. |
-| O3 | Contact form has no client-side abuse controls | Low | No honeypot, no length caps, and "success" is shown even when both requests fail. The real control has to be server-side; a honeypot field and `maxlength` attributes are cheap additions here. |
+| O3 | Contact form has no client-side abuse controls | Low | **Addressed in v1.0.20.** As found: no honeypot, no length caps, and "success" shown even when both requests failed. Now: a honeypot field, a minimum time before a submission is accepted, a 60-second cooldown per browser session, length caps and format checks on every field, and an error (with the R3 email address) when neither endpoint accepts the message. Rules in `astro/src/lib/contactForm.ts`. These filter form-filling bots and malformed input; they cannot stop a direct POST to the endpoints, so rate limiting and the same limits are still needed server-side. |
 | O4 | Header hygiene | Info | `X-XSS-Protection: 1; mode=block` is obsolete and can be removed or set to `0`. `img-src` allows any `https:` host (deliberate: authors paste external image URLs). HSTS is `max-age=31536000` without `includeSubDomains`. There is no `/.well-known/security.txt`. |
 
 ---

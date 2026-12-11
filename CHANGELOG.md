@@ -13,6 +13,43 @@ baselines behind them.
 
 ## 2026-12-11
 
+### v1.0.20 — contact form: abuse controls and honest failure handling
+
+Follow-up to open item O3 in the red/blue audit. The form had no defence
+against form-filling bots, no length limits on three of its five fields, and
+told the visitor "successfully submitted" even when both requests failed.
+
+- **Honeypot.** A field no person can see, tab to or hear. If it arrives
+  filled, the submission is dropped and the normal success message is shown,
+  so a bot learns nothing.
+- **Minimum fill time.** A submission within 3 seconds of the form appearing
+  is held with a prompt to review and submit again. Held, not discarded: a
+  real person who trips it loses nothing.
+- **Cooldown.** After a successful send the same browser session waits 60
+  seconds before another, and is told how long is left.
+- **Length caps** on every field (names 100, email 254, phone 30, message
+  5,000), as `maxlength` and again in validation.
+- **Format checks.** Phone must look like a phone number (it accepted any
+  text). Single-line fields reject line breaks and control characters, and
+  are flattened before sending — line breaks are what mail-header injection
+  is built from.
+- **Failure handling.** The form reports success when at least one of the two
+  endpoints accepted the message. If neither did, it says so, keeps what was
+  typed, and gives the R3 email address. The two requests now run in parallel.
+
+Rules live in `src/lib/contactForm.ts`. These controls run in the browser:
+they filter bots and malformed input, and cannot stop a direct POST to the
+endpoints. Rate limiting belongs on the receiving services.
+
+No real message was sent in testing — every submitting test intercepts both
+endpoints. The live endpoints' behaviour is therefore unchanged and
+unverified by this release; if both have been failing silently in production,
+visitors will now see the error instead of a false success.
+
+Verified: 15 new unit tests (240/240), 8 new e2e tests × 3 viewports
+(299 passed, 1 skipped), including the axe sweep of `/contact/` with the
+honeypot in place. `astro check` 0/0/0.
+
 ### v1.0.19 — red/blue security audit: one stored-XSS path closed, sanitizer and CSP hardened
 
 Full write-up, including what was tested and what remains open:

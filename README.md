@@ -166,8 +166,13 @@ a real browser, and nothing executed.
 
 **Still open, by decision** (all low or informational; details and
 recommendations in the audit): `script-src` allows `'unsafe-inline'`; the
-build fetches any PDF URL found in a CMS body; the contact form has no
-client-side abuse controls; minor header hygiene.
+build fetches any PDF URL found in a CMS body; minor header hygiene.
+
+The contact form's missing abuse controls, also raised by the audit, were
+added in v1.0.20: a honeypot, a minimum fill time, a per-session cooldown,
+length caps and format checks, and an honest error when a message cannot be
+sent. They filter bots and bad input in the browser; rate limiting still has
+to be enforced by the receiving services.
 
 Findings on the CMS and mail backends cannot be fixed from this repository
 and were reported to the API owner privately; they are not published here.
@@ -182,6 +187,9 @@ Run with `pnpm test` and `pnpm test:e2e` from `astro/`:
   consumes sanitized markdown or escaped JSON-LD
 - `tests/e2e/security.spec.ts` — built pages, the external-link warning and
   the CSP in `netlify.toml`
+- `tests/unit/contactForm.test.ts` and `tests/e2e/contact.spec.ts` — the
+  contact form's validation and abuse controls (both endpoints are mocked;
+  the tests never send a real message)
 
 ## Migration history
 
