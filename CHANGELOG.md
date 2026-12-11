@@ -41,6 +41,9 @@ Full write-up, including what was tested and what remains open:
   frame-ancestors 'self'` in `netlify.toml`.
 - **`docs/astro-conversion-checklist-v6.4.md`** — corrected the line that
   called the JSON-LD pattern safe. Sibling sites built from it should check.
+- **`README.md`** — Security section rewritten: current controls, a table of
+  the audit's findings and mitigations, what is still open, and the
+  regression tests. The social-card image now comes before the title.
 
 The sanitizer held against script execution: 74 hostile payloads were rendered and loaded in a
 real browser, and none executed. Six findings on the Strapi and mail backends

@@ -1,6 +1,6 @@
-# ICJIA R3 Program Website
-
 ![R3 - Restore. Reinvest. Renew.](astro/public/og-image.png)
+
+# ICJIA R3 Program Website
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.md)
 ![Node](https://img.shields.io/badge/Node-22.24.0-339933?logo=node.js&logoColor=white)
@@ -115,22 +115,73 @@ Compliant with **WCAG 2.1 AA**, **IITAA** (Illinois state standard), and
 
 The site inherits the security posture established in the March 2026 red-team
 review and carried through the Astro rebuild. It was re-tested on the Astro 7
-stack on 2026-12-11; findings, fixes and what remains open are in
+stack on **2026-12-11**; the full write-up — method, findings, fixes and what
+remains open — is
 [`docs/red-blue-security-audit-2026-12-11.md`](docs/red-blue-security-audit-2026-12-11.md).
+
+### Controls
 
 - **Static generation** — no runtime server, eliminating SQL injection, RCE,
   and most server-side attack surface
-- **Content-Security-Policy + hardened headers** — CSP, `X-Frame-Options`,
-  `X-Content-Type-Options`, `Referrer-Policy`, `X-XSS-Protection` are set in
-  `netlify.toml`; no `'unsafe-eval'`, no CORS wildcard
 - **HTML sanitization** — all Strapi-sourced markdown is rendered through
-  `markdown-it` + DOMPurify; iframes are whitelisted to ArcGIS domains only
+  `markdown-it` + DOMPurify (on jsdom) in `astro/src/lib/markdown.ts`:
+  - iframes are allow-listed to `https://*.arcgis.com/` only
+  - form controls (`<form>`, `<input>`, `<button>`…) are stripped, so a page
+    body cannot carry a working form
+  - inline `style` is reduced to an allow-list of layout-neutral properties;
+    `position`, `inset`, `z-index`, `transform` and anything with a `url()`
+    are dropped. The check runs on the parsed CSS, not the attribute text
+- **Escaped JSON-LD** — structured data is written with `jsonLdString()`
+  (`astro/src/lib/schemas.ts`), never a bare `JSON.stringify`, so a CMS title
+  containing `</script>` cannot break out of the block
+- **Content-Security-Policy + hardened headers** — set in `netlify.toml`:
+  `default-src 'self'`, no `'unsafe-eval'`, `object-src 'none'`,
+  `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`;
+  `connect-src` and `frame-src` restricted to approved hosts; plus
+  `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Permissions-Policy` and HSTS. No CORS headers are sent. Images may load
+  from any `https:` host, because authors paste external image URLs
+- **External-link warning** — links leaving the trusted hosts open a
+  confirmation dialog; the host check is anchored, so look-alike hostnames
+  such as `illinois.gov.example` do not skip it
 - **No authentication surface** — no accounts, sessions, or credentials
 - **Privacy-first analytics** — Plausible (no cookies, no personal data)
-- **Whitelisted origins** — `connect-src` and `frame-src` are restricted to
-  approved hosts via the CSP; forms can only submit to the site itself.
-  Images may load from any `https:` host, because authors paste external
-  image URLs
+- **Dependencies** — `pnpm audit` clean and 0 open Dependabot alerts as of
+  v1.0.17; install scripts limited to `esbuild` and `sharp`
+
+### 2026-12-11 red/blue audit: findings and mitigations
+
+| Finding | Severity | Mitigation (v1.0.19) |
+|---|---|---|
+| Stored XSS: a CMS title containing `</script>` broke out of the JSON-LD block and ran as script | Medium | `jsonLdString()` escapes `<`, `>`, `&`, U+2028/2029 |
+| Form controls allowed in CMS content (credential-phishing form on a `.gov` page) | Low | Form controls, `formaction` and `srcdoc` stripped; CSP `form-action 'self'` |
+| Inline styles could stretch a link over the whole page | Low | Parsed-CSS property allow-list |
+| "You are leaving R3" warning skipped for look-alike hostnames | Low | Host check anchored to the end of the hostname |
+| CSP left `base-uri`, `form-action`, `frame-ancestors` open | Low | Directives added; `object-src 'none'` |
+
+The markdown sanitizer held against script execution: a 74-payload corpus
+(script injection, dangerous URL schemes, attribute injection, iframe
+allow-list bypasses, mutation XSS, DOM clobbering) was rendered and loaded in
+a real browser, and nothing executed.
+
+**Still open, by decision** (all low or informational; details and
+recommendations in the audit): `script-src` allows `'unsafe-inline'`; the
+build fetches any PDF URL found in a CMS body; the contact form has no
+client-side abuse controls; minor header hygiene.
+
+Findings on the CMS and mail backends cannot be fixed from this repository
+and were reported to the API owner privately; they are not published here.
+
+### Security regression tests
+
+Run with `pnpm test` and `pnpm test:e2e` from `astro/`:
+
+- `tests/unit/markdown-redteam.test.ts` — the payload corpus
+  (`tests/unit/fixtures/xss-payloads.ts`; add new vectors there)
+- `tests/unit/jsonld.test.ts` — JSON-LD escaping, and that every `set:html`
+  consumes sanitized markdown or escaped JSON-LD
+- `tests/e2e/security.spec.ts` — built pages, the external-link warning and
+  the CSP in `netlify.toml`
 
 ## Migration history
 
