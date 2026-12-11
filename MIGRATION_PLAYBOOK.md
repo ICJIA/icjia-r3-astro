@@ -235,7 +235,7 @@ This shape worked here. Adapt per project.
 
 |  |  |
 |---|---|
-| Repo | <https://github.com/ICJIA/icjia-r3-astro-2026> |
+| Repo | <https://github.com/ICJIA/icjia-r3-astro> |
 | Migration branch | `migration/astro-full` — merged into `main` on cutover (2026-05-23) and deleted |
 | Pre-cutover `main` | `pre-astro-cutover` git tag (last Nuxt 4 state, recoverable) |
 | Cutover commit / release tag | `v0.10.0` |

@@ -11,6 +11,26 @@ baselines behind them.
 
 ---
 
+## 2026-12-11
+
+### v1.0.15 — rename the project to `icjia-r3-astro`
+
+The project had three names: the GitHub repo was `ICJIA/icjia-r3-astro-2026`,
+the local working folder was `icjia-r3-v5-nuxt` (left over from the Nuxt era),
+and the package was `icjia-r3-astro`. All three are now `icjia-r3-astro`.
+
+- **GitHub** — repo renamed to `ICJIA/icjia-r3-astro`. GitHub redirects the old
+  URL, for both the web and git.
+- **Live links updated** — `MIGRATION_PLAYBOOK.md`, `docs/PDF_SEARCH_DESIGN.md`,
+  `astro/scripts/generate-a11y-report.mjs` (two links in the generated report)
+  and `astro/src/pages/documentation/accessibility/index.astro`.
+- **Left as written** — earlier entries in this file, and the old folder path
+  inside `docs/superpowers/plans/` and `docs/superpowers/specs/`. Those are
+  dated records of what was true at the time.
+
+No behaviour change: the only built output that differs is the repo name shown
+on `/documentation/accessibility/`.
+
 ## 2026-09-01
 
 ### v1.0.14 — move the changelog to the repo root
