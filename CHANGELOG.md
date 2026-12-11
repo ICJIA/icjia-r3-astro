@@ -13,6 +13,87 @@ baselines behind them.
 
 ## 2026-12-11
 
+### v1.0.19 — red/blue security audit: one stored-XSS path closed, sanitizer and CSP hardened
+
+Full write-up, including what was tested and what remains open:
+[`docs/red-blue-security-audit-2026-12-11.md`](docs/red-blue-security-audit-2026-12-11.md).
+
+- **Stored XSS through JSON-LD (medium).** `BaseLayout.astro` and
+  `news/[slug].astro` wrote structured data with
+  `set:html={JSON.stringify(schema)}`. A Strapi news title containing
+  `</script>` closed the JSON-LD block and ran as script — confirmed in
+  Chromium on a throwaway probe page. `jsonLdString()` in `lib/schemas.ts`
+  now escapes `<`, `>`, `&`, U+2028 and U+2029; the parsed JSON is unchanged.
+- **Form controls stripped from CMS content.** DOMPurify keeps `<form>` and
+  `<input>` by default, which allowed a working credential form in a page
+  body. `renderMarkdown()` now forbids form controls, `formaction` and
+  `srcdoc`.
+- **Inline styles reduced to an allow-list.** `style` attributes in CMS
+  content keep layout-neutral properties (margins, padding, sizes, fonts,
+  colours, borders, overflow) and lose `position`, `inset`, `z-index`,
+  `transform` and anything with a `url()`, so a link cannot be stretched over
+  the viewport. Checked on the parsed CSS, not the attribute text, so
+  `position/**/:fixed` and CSS escapes do not get through.
+- **External-link warning.** The trusted-host test was unanchored and passed
+  `illinois.gov.attacker.example`; it is now anchored to the end of the
+  hostname.
+- **CSP.** Added `object-src 'none'; base-uri 'self'; form-action 'self';
+  frame-ancestors 'self'` in `netlify.toml`.
+- **`docs/astro-conversion-checklist-v6.4.md`** — corrected the line that
+  called the JSON-LD pattern safe. Sibling sites built from it should check.
+- **`README.md`** — Security section rewritten: current controls, a table of
+  the audit's findings and mitigations, what is still open, and the
+  regression tests. The social-card image now comes before the title.
+
+The sanitizer held against script execution: 74 hostile payloads were rendered and loaded in a
+real browser, and none executed. Six findings on the Strapi and mail backends
+cannot be fixed from this repo and are unresolved, so they were reported to
+the API owner privately rather than published here.
+
+Tests added: `tests/unit/markdown-redteam.test.ts` (the payload corpus),
+`tests/unit/jsonld.test.ts`, `tests/e2e/security.spec.ts`.
+
+Verified: built HTML is unchanged apart from the JSON-LD escaping, the
+one-line link check and re-serialised inline styles on two pages (no visual
+change). 225/225 unit tests, e2e 275 passed and 1 skipped,
+`astro check` 0/0/0, `pnpm audit` clean.
+
+### v1.0.18 — search finds the words you typed; e2e suite green again
+
+**Search.** A search for "domestic" returned PDFs with "Sometimes" and
+"Fideicomisos" highlighted. The page ran one fuzzy match of the whole query
+against each document, and in 100 KB of PDF text something always falls
+within the error budget.
+
+- **`src/lib/siteSearch.ts`** (new) — two passes. *Exact:* every word of the
+  query must appear as typed, in the title or the body; case and accents are
+  ignored, and a word may be part of a longer one. *Close:* only when the
+  exact pass finds nothing, and only for queries of four or more characters,
+  each word is fuzzy-matched against individual words, so "eligibilty" still
+  finds Eligibility.
+- **`Search.vue`** — uses it, and says so when results are close matches:
+  "No exact matches for “eligibilty”. Showing 12 close matches."
+- "domestic" now returns one result, the Spanish NOFO, where the word
+  "doméstica" does appear.
+- `fuse.js` 7.3.0 → 7.5.0 for per-word (token) search.
+- 12 unit tests in `tests/unit/siteSearch.test.ts`; two e2e regression tests.
+
+**E2E.** 33 tests (11 × 3 viewports) had been failing since before the Astro 7
+upgrade. All were stale tests, not site bugs:
+
+- **`funding-redirect.spec.ts`** — expected the meta-refresh page that v1.0.8
+  replaced with an edge 301 in `netlify.toml`. Now asserts the 301 rule is
+  present and that no `/funding/` page is built.
+- **`home.spec.ts`** — expected the NOFO splash cards that v1.0.12 put behind
+  `SHOW_HOMEPAGE_SPLASH`. Now reads which hero variant was built and tests
+  that one, so it holds whichever way the flag is set.
+- **`plausible.spec.ts`** — expected `script.js`; the site loads the
+  `script.file-downloads.outbound-links.js` variant.
+- **`search.spec.ts`** — waited for text the count line no longer uses, and
+  clicked a "FAQs" chip that does not exist.
+
+Verified: `pnpm test:e2e` 224 passed, 1 skipped, 0 failed (was 185 / 1 / 33).
+
 ### v1.0.17 — pin `css-what` to 8.1.0, closes the last three Dependabot alerts
 
 Three medium `css-what` advisories were filed as alerts the moment v1.0.16

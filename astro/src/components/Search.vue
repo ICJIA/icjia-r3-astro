@@ -1,7 +1,9 @@
 <!-- astro/src/components/Search.vue -->
 <!--
-  Vue 3 SFC island. Loads /searchIndex.json on mount, builds a Fuse instance
-  with `includeMatches: true`, renders matched results as the user types.
+  Vue 3 SFC island. Loads /searchIndex.json on mount and renders matched
+  results as the user types. The matching itself lives in lib/siteSearch.ts:
+  exact words first, close (typo-tolerant) matches only when nothing matches
+  exactly — in which case the count line says so.
   Filter chips by collection type are query-driven (only appear after a
   query produces matches, counts reflect that query's results). Zero-match
   chips are disabled; the active filter auto-resets to "All" if a new
@@ -32,6 +34,9 @@
       </template>
       <template v-else-if="results.length === 0">
         No matches for &ldquo;{{ query }}&rdquo;.
+      </template>
+      <template v-else-if="mode === 'close'">
+        No exact matches for &ldquo;{{ query }}&rdquo;. Showing {{ results.length }} close match{{ results.length === 1 ? '' : 'es' }}<template v-if="activeType !== 'all'"> in {{ typeLabel(activeType as Row['type']) }}</template>.
       </template>
       <template v-else>
         {{ results.length }} match{{ results.length === 1 ? '' : 'es' }}<template v-if="activeType !== 'all'"> in {{ typeLabel(activeType as Row['type']) }}</template>.
@@ -84,20 +89,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import Fuse, { type FuseResult, type FuseResultMatch } from 'fuse.js';
-
-interface Row {
-  type: 'pages' | 'news' | 'resources' | 'hubArticles' | 'pdf';
-  id: string;
-  title: string;
-  path: string;
-  rawText: string;
-  postDate?: string;
-}
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
+import type { FuseResult, FuseResultMatch } from 'fuse.js';
+import {
+  createSiteSearch,
+  type SearchOutcome,
+  type SearchRow as Row,
+} from '~/lib/siteSearch';
 
 const rows = ref<Row[]>([]);
-const fuse = ref<Fuse<Row> | null>(null);
+const runSearch = shallowRef<((q: string) => SearchOutcome) | null>(null);
 const query = ref('');
 const loaded = ref(false);
 const activeType = ref<Row['type'] | 'all'>('all');
@@ -116,10 +117,13 @@ function typeLabel(t: Row['type']): string {
   return found ? found.label : t;
 }
 
-const matched = computed<FuseResult<Row>[]>(() => {
-  if (!fuse.value || !query.value.trim()) return [];
-  return fuse.value.search(query.value);
+const outcome = computed<SearchOutcome>(() => {
+  if (!runSearch.value || !query.value.trim()) return { mode: 'exact', results: [] };
+  return runSearch.value(query.value);
 });
+const matched = computed<FuseResult<Row>[]>(() => outcome.value.results);
+// 'close' = nothing matched exactly and these are typo-tolerant matches.
+const mode = computed(() => outcome.value.mode);
 
 function countByType(t: typeof activeType.value): number {
   if (t === 'all') return matched.value.length;
@@ -195,8 +199,8 @@ onMounted(async () => {
   // input focused, so the 404 page's search form (and any external link that
   // sets q) drives results without re-typing. Set BEFORE the fetch so the
   // user sees their query in the input while "Loading search index…" shows;
-  // results materialize automatically once Fuse builds because `matched` is
-  // a computed of fuse.value + query.value.
+  // results materialize automatically once the index loads because `outcome`
+  // is a computed of runSearch.value + query.value.
   const initialQ = new URLSearchParams(window.location.search).get('q');
   if (initialQ) {
     query.value = initialQ;
@@ -209,13 +213,7 @@ onMounted(async () => {
     return;
   }
   rows.value = (await res.json()) as Row[];
-  fuse.value = new Fuse(rows.value, {
-    keys: ['title', 'rawText'],
-    threshold: 0.3,
-    ignoreLocation: true,
-    minMatchCharLength: 2,
-    includeMatches: true,
-  });
+  runSearch.value = createSiteSearch(rows.value);
   loaded.value = true;
 });
 </script>

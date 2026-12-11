@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { renderMarkdown } from '~/lib/markdown';
 import { formatDate } from '~/lib/dateFormat';
-import { newsArticleSchema } from '~/lib/schemas';
+import { jsonLdString, newsArticleSchema } from '~/lib/schemas';
 
 export async function getStaticPaths() {
   const items = await getCollection('news');
@@ -38,7 +38,7 @@ const newsSchema = newsArticleSchema({
     <h1>{d.title}</h1>
     <div class="markdown-body" set:html={html} />
   </article>
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(newsSchema)} />
+  <script is:inline type="application/ld+json" set:html={jsonLdString(newsSchema)} />
 </BaseLayout>
 
 <style>

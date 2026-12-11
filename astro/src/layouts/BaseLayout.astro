@@ -10,7 +10,7 @@ import SkipLinks from '~/components/SkipLinks.astro';
 import SiteNav from '~/components/SiteNav.astro';
 import SiteFooter from '~/components/SiteFooter.astro';
 import Dialog from '~/components/Dialog.vue';
-import { websiteSchema } from '~/lib/schemas';
+import { jsonLdString, websiteSchema } from '~/lib/schemas';
 
 // A responsive <img> needs its preload to carry the same srcset/sizes the
 // element will use — a bare `href` preload would warm one candidate while the
@@ -124,7 +124,7 @@ const ldJSON = websiteSchema();
     {datePublished && <meta property="article:published_time" content={datePublished} />}
     {dateModified && <meta property="article:modified_time" content={dateModified} />}
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(ldJSON)} />
+    <script is:inline type="application/ld+json" set:html={jsonLdString(ldJSON)} />
 
     <!-- Plausible analytics: bare <script> in <head>. Native browser navigation
          in Astro static = full page load = pageview auto-fires. No SPA tracking
@@ -206,7 +206,9 @@ const ldJSON = websiteSchema();
         // (icjia-api.cloud) skip the modal — those hosts carry our own
         // content (including search-result PDF downloads), so the
         // "you are leaving R3" warning would be wrong.
-        if (/icjia\.illinois\.gov|illinois\.gov|arcgis\.com|icjia-api\.cloud/.test(new URL(href, window.location.href).host)) return;
+        // Anchored to the end of the hostname: an unanchored test would also
+        // pass `illinois.gov.attacker.example` and skip the warning for it.
+        if (/(^|\.)(illinois\.gov|arcgis\.com|icjia-api\.cloud)$/i.test(new URL(href, window.location.href).hostname)) return;
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('r3-dialog:open', {
           detail: {

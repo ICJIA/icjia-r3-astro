@@ -57,7 +57,17 @@
     # from script-src (legacy Nuxt-era entries, verified zero references in
     # astro/src/). frame-src keeps the ArcGIS hosts because Strapi body
     # content embeds StoryMaps via iframe.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.icjia.cloud; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: https://r3.icjia-api.cloud; font-src 'self' data:; connect-src 'self' https://r3.icjia-api.cloud https://researchhub.icjia-api.cloud https://mail.icjia.cloud https://plausible.icjia.cloud; frame-src 'self' https://storymaps.arcgis.com https://arcgis.com https://*.arcgis.com"
+    # Hardened 2026-12-11 (v1.0.19, red/blue audit). base-uri, form-action
+    # and frame-ancestors do not inherit from default-src, so they were
+    # unrestricted until named here.
+    #   object-src 'none'      no plugins/embeds anywhere (was 'self' by
+    #                          inheritance)
+    #   base-uri 'self'        an injected <base> cannot re-point relative URLs
+    #   form-action 'self'     a form can only submit to this site (the contact
+    #                          form uses fetch, governed by connect-src; the
+    #                          404 search form posts to /search/)
+    #   frame-ancestors 'self' the CSP form of X-Frame-Options: SAMEORIGIN
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.icjia.cloud; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: https://r3.icjia-api.cloud; font-src 'self' data:; connect-src 'self' https://r3.icjia-api.cloud https://researchhub.icjia-api.cloud https://mail.icjia.cloud https://plausible.icjia.cloud; frame-src 'self' https://storymaps.arcgis.com https://arcgis.com https://*.arcgis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
 # Astro hashes asset filenames in /_astro/ so they can be cached forever.
 [[headers]]
