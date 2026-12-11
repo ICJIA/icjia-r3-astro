@@ -69,12 +69,13 @@ const BOXES: Box[] = [
           sizes="(max-width: 960px) 100vw, 50vw"
           class="photo-box__img"
         />
-        <!-- Gradient overlay: top-dark to bottom-light, matching Nuxt original -->
+        {/* Gradient overlay: top-dark to bottom-light, matching Nuxt original */}
         <div class="photo-box__overlay" aria-hidden="true"></div>
-        <!-- Title + text anchored top-left, matching Nuxt card layout.
-             Title is <h3> (parent section is <h2>Applicant Tools</h2>) so axe's
-             `p-as-heading` experimental rule and SR heading navigation both
-             find it. -->
+        {/* Title + text anchored top-left, matching Nuxt card layout.
+            Title is an h3 (parent section is the "Applicant Tools" h2) so axe's
+            p-as-heading experimental rule and SR heading navigation both
+            find it. JSX comments, not HTML ones: the Astro 7 checker reads
+            tags inside an HTML comment within an expression as real markup. */}
         <div class="photo-box__content">
           <h3 class="photo-box__title">{b.title}</h3>
           <p class="photo-box__text">{b.text}</p>

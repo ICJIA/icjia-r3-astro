@@ -8,7 +8,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22.22.2"
+  NODE_VERSION = "22.24.0"
   PNPM_VERSION = "10.33.0"
   MISE_DISABLE = "1"
   PUPPETEER_SKIP_DOWNLOAD = "1"

@@ -3,8 +3,8 @@
 ![R3 - Restore. Reinvest. Renew.](astro/public/og-image.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.md)
-![Node](https://img.shields.io/badge/Node-22.22.2-339933?logo=node.js&logoColor=white)
-![Astro](https://img.shields.io/badge/Astro-6-FF5D01?logo=astro&logoColor=white)
+![Node](https://img.shields.io/badge/Node-22.24.0-339933?logo=node.js&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)
 
 Official website for Illinois' R3 (Restore, Reinvest, Renew) program.
 
@@ -14,7 +14,7 @@ Official website for Illinois' R3 (Restore, Reinvest, Renew) program.
 
 ## Stack
 
-- **Framework**: Astro 6 (`output: 'static'`), Tailwind CSS 4 via `@tailwindcss/vite`
+- **Framework**: Astro 7 (`output: 'static'`), Tailwind CSS 4 via `@tailwindcss/vite`
 - **Islands**: Vue 3 via `@astrojs/vue` — only the Search, Dialog, and Contact
   form hydrate; every other component ships zero JavaScript
 - **Content**: live Strapi (`r3.icjia-api.cloud`) + Research Hub
@@ -27,7 +27,7 @@ Official website for Illinois' R3 (Restore, Reinvest, Renew) program.
 
 ```bash
 cd astro
-nvm use         # Node 22.22.2
+nvm use         # Node 22.24.0
 yarn install
 yarn dev        # http://localhost:4321
 yarn build      # writes astro/dist/

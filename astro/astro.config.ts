@@ -26,6 +26,11 @@ export default defineConfig({
   // `ensureTrailingSlash`, and the `trailing-slash.spec.ts` e2e test continues
   // to enforce slash-suffixed internal links independent of this config.
   trailingSlash: 'ignore',
+  // Astro 7 changed the `compressHTML` default from `true` to `'jsx'`, which
+  // strips the whitespace between adjacent inline elements (`<a>one</a>
+  // <a>two</a>` renders as "onetwo"). Pin the Astro 6 HTML-aware behaviour so
+  // the 6 → 7 upgrade does not change any rendered text.
+  compressHTML: true,
   // /funding is a legacy URL — Nuxt era had no real funding page, it just
   // bounced visitors to /. Previously emitted as an Astro `redirects` entry,
   // which produces a meta-refresh HTML page in static output (slower and
