@@ -6,16 +6,19 @@
 
 import { test, expect } from '@playwright/test';
 
+// The site loads the `file-downloads.outbound-links` variant of the Plausible
+// script (see BaseLayout.astro), which adds the File Download and Outbound
+// Link goals. Keep this in step with the <script src> there.
+const PLAUSIBLE_SCRIPT =
+  'https://plausible.icjia.cloud/js/script.file-downloads.outbound-links.js';
+
 const SAMPLE_ROUTES = ['/', '/contact/', '/news/', '/faqs/'];
 
 for (const route of SAMPLE_ROUTES) {
   test(`Plausible script loads on ${route}`, async ({ page }) => {
     let plausibleHit = false;
     page.on('request', (req) => {
-      const u = req.url();
-      if (u.startsWith('https://plausible.icjia.cloud/') && u.endsWith('/script.js')) {
-        plausibleHit = true;
-      }
+      if (req.url() === PLAUSIBLE_SCRIPT) plausibleHit = true;
     });
     await page.goto(route);
     // Plausible is `defer` so allow a beat for it to fire
@@ -32,7 +35,7 @@ test('Plausible preconnect is present', async ({ page }) => {
 
 test('Plausible script tag is present (not just preconnect)', async ({ page }) => {
   await page.goto('/');
-  const tag = page.locator('script[src="https://plausible.icjia.cloud/js/script.js"]');
+  const tag = page.locator(`script[src="${PLAUSIBLE_SCRIPT}"]`);
   await expect(tag).toHaveCount(1);
   await expect(tag).toHaveAttribute('data-domain', 'r3.illinois.gov');
   await expect(tag).toHaveAttribute('defer', '');

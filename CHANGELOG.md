@@ -13,6 +13,42 @@ baselines behind them.
 
 ## 2026-12-11
 
+### v1.0.18 — search finds the words you typed; e2e suite green again
+
+**Search.** A search for "domestic" returned PDFs with "Sometimes" and
+"Fideicomisos" highlighted. The page ran one fuzzy match of the whole query
+against each document, and in 100 KB of PDF text something always falls
+within the error budget.
+
+- **`src/lib/siteSearch.ts`** (new) — two passes. *Exact:* every word of the
+  query must appear as typed, in the title or the body; case and accents are
+  ignored, and a word may be part of a longer one. *Close:* only when the
+  exact pass finds nothing, and only for queries of four or more characters,
+  each word is fuzzy-matched against individual words, so "eligibilty" still
+  finds Eligibility.
+- **`Search.vue`** — uses it, and says so when results are close matches:
+  "No exact matches for “eligibilty”. Showing 12 close matches."
+- "domestic" now returns one result, the Spanish NOFO, where the word
+  "doméstica" does appear.
+- `fuse.js` 7.3.0 → 7.5.0 for per-word (token) search.
+- 12 unit tests in `tests/unit/siteSearch.test.ts`; two e2e regression tests.
+
+**E2E.** 33 tests (11 × 3 viewports) had been failing since before the Astro 7
+upgrade. All were stale tests, not site bugs:
+
+- **`funding-redirect.spec.ts`** — expected the meta-refresh page that v1.0.8
+  replaced with an edge 301 in `netlify.toml`. Now asserts the 301 rule is
+  present and that no `/funding/` page is built.
+- **`home.spec.ts`** — expected the NOFO splash cards that v1.0.12 put behind
+  `SHOW_HOMEPAGE_SPLASH`. Now reads which hero variant was built and tests
+  that one, so it holds whichever way the flag is set.
+- **`plausible.spec.ts`** — expected `script.js`; the site loads the
+  `script.file-downloads.outbound-links.js` variant.
+- **`search.spec.ts`** — waited for text the count line no longer uses, and
+  clicked a "FAQs" chip that does not exist.
+
+Verified: `pnpm test:e2e` 224 passed, 1 skipped, 0 failed (was 185 / 1 / 33).
+
 ### v1.0.17 — pin `css-what` to 8.1.0, closes the last three Dependabot alerts
 
 Three medium `css-what` advisories were filed as alerts the moment v1.0.16
