@@ -48,6 +48,72 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+// Inline `style` stays allowed — authored content uses it for indents, font
+// sizes and scrollable tables — but only for an allow-list of layout-neutral
+// properties. Anything that can lift an element out of the page flow
+// (`position`, `inset`, `top`…, `z-index`, `transform`) or fetch a resource
+// (`background-image: url(…)`) is dropped: a `position: fixed` link stretched
+// over the viewport turns every click on the page into a click on that link,
+// with no script involved.
+//
+// The check runs on the PARSED declaration (jsdom's CSSOM), never on the raw
+// attribute text. A regex over the text is bypassable — `position/**/:fixed`
+// and `\70osition:fixed` are both `position: fixed` to a browser — whereas
+// the CSSOM has already resolved comments and escapes into property names.
+// Registered before the iframe hook below, which adds its own style after.
+const ALLOWED_STYLE_PROPERTY = new RegExp(
+  '^(?:' +
+    [
+      'margin(?:-(?:top|right|bottom|left))?',
+      'padding(?:-(?:top|right|bottom|left))?',
+      '(?:min-|max-)?(?:width|height)',
+      'text-align(?:-all|-last)?',
+      'text-indent',
+      'text-decoration(?:-line|-style|-color|-thickness)?',
+      'font-(?:size|weight|style)',
+      'line-height',
+      'color',
+      'background-color',
+      'border(?:-(?:top|right|bottom|left))?-(?:width|style|color)',
+      'border-(?:collapse|spacing)',
+      'border-(?:top|bottom)-(?:left|right)-radius',
+      'overflow(?:-x|-y)?',
+      'vertical-align',
+      'white-space',
+      'float',
+      'clear',
+      'display',
+      'list-style-type',
+      'table-layout',
+    ].join('|') +
+    ')$',
+);
+const UNSAFE_STYLE_VALUE = /url\(|expression\(|[\\<>]/i;
+
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  const el = node as HTMLElement;
+  if (!el.hasAttribute?.('style')) return;
+  const decl = el.style as CSSStyleDeclaration | undefined;
+  // MathML (and anything else with no CSSOM in jsdom) cannot be checked, so
+  // it gets no inline style at all.
+  if (!decl) {
+    el.removeAttribute('style');
+    return;
+  }
+  const names: string[] = [];
+  for (let i = 0; i < decl.length; i++) names.push(decl.item(i));
+  for (const name of names) {
+    if (!ALLOWED_STYLE_PROPERTY.test(name) || UNSAFE_STYLE_VALUE.test(decl.getPropertyValue(name))) {
+      decl.removeProperty(name);
+    }
+  }
+  // Re-serialise from the parsed declaration, so nothing the parser did not
+  // understand (and a browser might) survives in the attribute text.
+  const safe = decl.cssText.trim();
+  if (safe) el.setAttribute('style', safe);
+  else el.removeAttribute('style');
+});
+
 // The HTML iframe width/height attributes accept a non-negative integer only,
 // not a CSS length. Strapi-authored markup carries `height="1500px"`, which
 // (a) is invalid for the attribute, and (b) doesn't bind a CSS box dimension
@@ -69,7 +135,8 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   const parts: string[] = ['width: 100%', 'max-width: 100%'];
   if (h && /^\d+$/.test(h)) parts.push(`height: ${h}px`);
   else if (w === '100%') parts.push('aspect-ratio: 4 / 3');
-  const existing = el.getAttribute('style');
+  // The style allow-list hook above re-serialises with a trailing `;`.
+  const existing = el.getAttribute('style')?.trim().replace(/;+$/, '');
   el.setAttribute('style', existing ? `${existing}; ${parts.join('; ')}` : parts.join('; '));
 });
 
@@ -141,14 +208,27 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (!el.hasAttribute('decoding')) el.setAttribute('decoding', 'async');
 });
 
+// Form controls have no place in a CMS body, and DOMPurify keeps them by
+// default. Left in, a compromised author account could publish a working
+// "sign in" form that posts to another site — phishing with no script, on a
+// .gov page. The site's own forms (contact, 404 search) are components, not
+// markdown, so nothing legitimate is lost.
+const FORBIDDEN_TAGS = [
+  'form', 'input', 'button', 'select', 'option', 'optgroup', 'textarea',
+  'fieldset', 'legend', 'label', 'datalist', 'output',
+];
+
 /** Convert Markdown to safe HTML. Strapi-body content goes through here.
  * Iframes are restricted to ArcGIS hosts (storymaps.arcgis.com or any
- * subdomain of arcgis.com). All other iframes are stripped. */
+ * subdomain of arcgis.com). All other iframes are stripped. Form controls
+ * are stripped, and inline styles are reduced to an allow-list of properties. */
 export function renderMarkdown(input: string): string {
   if (!input) return '';
   const rendered = md.render(input);
   return DOMPurify.sanitize(rendered, {
     ADD_TAGS: ['iframe'],
     ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'loading', 'title'],
+    FORBID_TAGS: FORBIDDEN_TAGS,
+    FORBID_ATTR: ['formaction', 'srcdoc'],
   });
 }

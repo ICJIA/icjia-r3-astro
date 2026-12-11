@@ -13,6 +13,48 @@ baselines behind them.
 
 ## 2026-12-11
 
+### v1.0.19 — red/blue security audit: one stored-XSS path closed, sanitizer and CSP hardened
+
+Full write-up, including what was tested and what remains open:
+[`docs/red-blue-security-audit-2026-12-11.md`](docs/red-blue-security-audit-2026-12-11.md).
+
+- **Stored XSS through JSON-LD (medium).** `BaseLayout.astro` and
+  `news/[slug].astro` wrote structured data with
+  `set:html={JSON.stringify(schema)}`. A Strapi news title containing
+  `</script>` closed the JSON-LD block and ran as script — confirmed in
+  Chromium on a throwaway probe page. `jsonLdString()` in `lib/schemas.ts`
+  now escapes `<`, `>`, `&`, U+2028 and U+2029; the parsed JSON is unchanged.
+- **Form controls stripped from CMS content.** DOMPurify keeps `<form>` and
+  `<input>` by default, which allowed a working credential form in a page
+  body. `renderMarkdown()` now forbids form controls, `formaction` and
+  `srcdoc`.
+- **Inline styles reduced to an allow-list.** `style` attributes in CMS
+  content keep layout-neutral properties (margins, padding, sizes, fonts,
+  colours, borders, overflow) and lose `position`, `inset`, `z-index`,
+  `transform` and anything with a `url()`, so a link cannot be stretched over
+  the viewport. Checked on the parsed CSS, not the attribute text, so
+  `position/**/:fixed` and CSS escapes do not get through.
+- **External-link warning.** The trusted-host test was unanchored and passed
+  `illinois.gov.attacker.example`; it is now anchored to the end of the
+  hostname.
+- **CSP.** Added `object-src 'none'; base-uri 'self'; form-action 'self';
+  frame-ancestors 'self'` in `netlify.toml`.
+- **`docs/astro-conversion-checklist-v6.4.md`** — corrected the line that
+  called the JSON-LD pattern safe. Sibling sites built from it should check.
+
+The sanitizer held against script execution: 74 hostile payloads were rendered and loaded in a
+real browser, and none executed. Six findings on the Strapi and mail backends
+cannot be fixed from this repo and are unresolved, so they were reported to
+the API owner privately rather than published here.
+
+Tests added: `tests/unit/markdown-redteam.test.ts` (the payload corpus),
+`tests/unit/jsonld.test.ts`, `tests/e2e/security.spec.ts`.
+
+Verified: built HTML is unchanged apart from the JSON-LD escaping, the
+one-line link check and re-serialised inline styles on two pages (no visual
+change). 225/225 unit tests, e2e 275 passed and 1 skipped,
+`astro check` 0/0/0, `pnpm audit` clean.
+
 ### v1.0.18 — search finds the words you typed; e2e suite green again
 
 **Search.** A search for "domestic" returned PDFs with "Sometimes" and

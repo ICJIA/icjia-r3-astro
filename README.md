@@ -114,7 +114,9 @@ Compliant with **WCAG 2.1 AA**, **IITAA** (Illinois state standard), and
 ## Security
 
 The site inherits the security posture established in the March 2026 red-team
-review and carried through the Astro rebuild:
+review and carried through the Astro rebuild. It was re-tested on the Astro 7
+stack on 2026-12-11; findings, fixes and what remains open are in
+[`docs/red-blue-security-audit-2026-12-11.md`](docs/red-blue-security-audit-2026-12-11.md).
 
 - **Static generation** — no runtime server, eliminating SQL injection, RCE,
   and most server-side attack surface
@@ -125,8 +127,10 @@ review and carried through the Astro rebuild:
   `markdown-it` + DOMPurify; iframes are whitelisted to ArcGIS domains only
 - **No authentication surface** — no accounts, sessions, or credentials
 - **Privacy-first analytics** — Plausible (no cookies, no personal data)
-- **Whitelisted origins** — image and `connect-src` origins are restricted to
-  approved hosts via the CSP
+- **Whitelisted origins** — `connect-src` and `frame-src` are restricted to
+  approved hosts via the CSP; forms can only submit to the site itself.
+  Images may load from any `https:` host, because authors paste external
+  image URLs
 
 ## Migration history
 

@@ -2595,7 +2595,13 @@ Each match needs explicit defense:
   is right. Strip all tags; keep text. Marketing blurbs don't need
   inline emphasis.
 - **JSON-LD `<script type="application/ld+json" set:html={JSON.stringify(…)} />`**:
-  fine — non-executable, CSP-exempt.
+  **not safe as written** (corrected 2026-12-11, R3 red/blue audit). The
+  block itself is non-executable, but `JSON.stringify` does not escape `<`,
+  and the HTML parser ends a script element at the first `</script>` it
+  meets. A CMS title of `x</script><script>alert(1)</script>` closes the
+  JSON-LD and runs. Serialize with a helper that escapes `<`, `>`, `&`,
+  U+2028 and U+2029 as `\uXXXX` — see `jsonLdString()` in R3's
+  `astro/src/lib/schemas.ts` — and never pass `JSON.stringify` to `set:html`.
 - **Anything else** — review case by case. A compromised CMS editor
   can ship arbitrary HTML+JS through any unsanitized `set:html=`.
 
