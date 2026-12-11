@@ -13,6 +13,22 @@ baselines behind them.
 
 ## 2026-12-11
 
+### v1.0.17 — pin `css-what` to 8.1.0, closes the last three Dependabot alerts
+
+Three medium `css-what` advisories were filed as alerts the moment v1.0.16
+landed (#324–#326). The fix is `css-what` 8.1.0, but the only thing that pulls
+it in — `astro` → `svgo` 4.1.0, directly and through `css-select` 6 — still asks
+for `^7.0.0`, so no ordinary update reaches it.
+
+- **`pnpm.overrides`** in `astro/package.json` forces `css-what` to `^8.1.0`.
+  Remove the override once svgo depends on 8.x itself.
+
+Verified: svgo gives identical output on `css-what` 7.0.0 and 8.1.0 for a
+selector-heavy SVG (`inlineStyles`, `removeAttributesBySelector`,
+`convertStyleToAttrs`), and the built `dist/` is byte-identical to the v1.0.16
+build. `pnpm audit` reports no known vulnerabilities, `pnpm test` 129/129,
+`astro check` 0/0/0.
+
 ### v1.0.16 — dependency security update (Astro 6 → 7), closes all Dependabot alerts
 
 All 98 open Dependabot alerts were against `astro/pnpm-lock.yaml` /
