@@ -15,15 +15,14 @@ The R3 (Restore, Reinvest, and Renew) program was established by the Cannabis Re
 
 ## Key Pages
 
-- Homepage: https://r3.illinois.gov/
-- About R3: https://r3.illinois.gov/about
-- Eligibility: https://r3.illinois.gov/eligibility
-- Funding: https://r3.illinois.gov/funding
-- FAQs: https://r3.illinois.gov/faqs
-- News & Updates: https://r3.illinois.gov/news
-- Resources: https://r3.illinois.gov/resources
-- Research: https://r3.illinois.gov/research
-- Contact: https://r3.illinois.gov/contact
+- [Home](https://r3.illinois.gov/): the R3 program and its grants
+- [Eligibility](https://r3.illinois.gov/eligibility/): who can apply
+- [FAQs](https://r3.illinois.gov/faqs/): answers to common questions
+- [News and updates](https://r3.illinois.gov/news/): announcements and annual reports
+- [Resources](https://r3.illinois.gov/resources/): guides, videos and materials for applicants
+- [Research](https://r3.illinois.gov/research/): related research
+- [Program board](https://r3.illinois.gov/board/): R3 board members
+- [Contact](https://r3.illinois.gov/contact/): how to reach the R3 program
 
 ## Service Areas
 
@@ -40,5 +39,5 @@ R3 zones are geographic areas identified as disproportionately impacted by econo
 
 ## Data Sources
 
-- Sitemap: https://r3.illinois.gov/sitemap.xml
-- Robots: https://r3.illinois.gov/robots.txt
+- [Sitemap](https://r3.illinois.gov/sitemap.xml)
+- [Robots](https://r3.illinois.gov/robots.txt)
