@@ -6,6 +6,9 @@ name: Accessibility
 
 on:
   pull_request:
+    # Netlify makes no preview of a change that is outside these.
+    paths:
+      - "astro/**"
 
 permissions:
   contents: read
