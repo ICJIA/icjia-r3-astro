@@ -1,0 +1,49 @@
+# Compares the Netlify preview of a pull request with the live site and lists
+# the accessibility failures (WCAG 2.1 A/AA) that are new. Report only: it never
+# blocks a merge. The report is on the page of the run, under "Summary", and is
+# not put on the pull request. To make a new failure fail the check, add  block: "true".
+# How it works: https://github.com/cschweda/a11yblick/blob/main/docs/ci.md
+name: Accessibility
+
+on:
+  pull_request:
+    # Netlify makes no preview of a change that is outside these.
+    paths:
+      - "astro/**"
+
+permissions:
+  contents: read
+  statuses: read # to find the preview Netlify made for this commit
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: New accessibility failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Pinned to the commit of a release.
+      - uses: cschweda/a11yblick/ci@8167c2d40fecf3ff94924770871557992adc9600 # v1.0.106
+        with:
+          live: https://r3.illinois.gov
+          max: "60" # every page in the sitemap; without it, the first 20
+          comment: "false"
+
+      - name: Say why the score can differ from a11yblick's own
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'NOTE'
+
+          #### Why this score can differ from the one in a11yblick
+
+          The score above is not the score of record for r3.illinois.gov. That one is in ICJIA's a11yblick installation, and the two can differ for these reasons:
+
+          - **Decisions made by people are not known here.** Some checks cannot be settled by software, and a person judges them in a11yblick. This check starts fresh each time, so it counts those as not yet passed, which lowers the score.
+          - **The pages can differ.** This check reads the pages in the preview's sitemap. a11yblick also follows links.
+          - **The time can differ.** This check reads the site now. a11yblick shows the results of its last scan.
+
+          The purpose of this check is to find **new** failures, by testing the preview and the live site in the same way. Use a11yblick for the score of the site.
+          NOTE
