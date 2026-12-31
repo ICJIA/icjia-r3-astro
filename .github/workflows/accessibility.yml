@@ -29,3 +29,4 @@ jobs:
       - uses: cschweda/a11yblick/ci@8f2c6f1d544eddf1187fb3d4b67c88ebeb847f67 # v1.0.104
         with:
           live: https://r3.illinois.gov
+          max: "60" # every page in the sitemap; without it, the first 20
