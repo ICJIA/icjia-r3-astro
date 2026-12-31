@@ -11,6 +11,18 @@ baselines behind them.
 
 ---
 
+## 2026-12-31
+
+### v1.0.21 — the accessibility report's page tags, and links in llms.txt
+
+- `/documentation/accessibility/` had no canonical address, preview tags, icon,
+  author or date. It has them now, and `scripts/generate-a11y-report.mjs` writes
+  them each time the report is made again.
+- `llms.txt` lists its pages as Markdown links, as llmstxt.org asks. Two
+  addresses that no longer led to a page of their own (`/about`, `/funding`)
+  are gone from it.
+- New unit test: `tests/unit/pageTags.test.ts`.
+
 ## 2026-12-11
 
 ### v1.0.20 — contact form: abuse controls and honest failure handling

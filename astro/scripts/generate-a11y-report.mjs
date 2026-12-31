@@ -173,6 +173,7 @@ async function main() {
   const summary = {
     siteName: 'Restore. Reinvest. Renew. (R3)',
     siteOrg: 'Illinois Criminal Justice Information Authority (ICJIA)',
+    generatedOn: new Date().toISOString().slice(0, 10),
     generatedAt: new Date().toLocaleString('en-US', {
       year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', second: '2-digit',
@@ -207,6 +208,19 @@ async function main() {
 }
 
 // ─── HTML template ──────────────────────────────────────────────────────────
+
+/** What the page is, for search engines. "<" is escaped so that no text can end the script early. */
+function pageSchema(d) {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${d.siteName}: Accessibility Audit Report`,
+    url: 'https://r3.illinois.gov/documentation/accessibility/',
+    inLanguage: 'en',
+    dateModified: d.generatedOn,
+    author: { '@type': 'GovernmentOrganization', name: 'Illinois Criminal Justice Information Authority', url: 'https://icjia.illinois.gov' },
+  }).replace(/</g, '\\u003c');
+}
 
 function renderHTML(d) {
   const rowsHTML = d.results
@@ -246,6 +260,19 @@ function renderHTML(d) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHTML(d.siteName)} — Accessibility Audit Report</title>
   <meta name="description" content="axe-core accessibility audit report for ${escapeHTML(d.siteName)}, ${escapeHTML(d.siteOrg)}.">
+  <link rel="canonical" href="https://r3.illinois.gov/documentation/accessibility/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <meta name="author" content="Illinois Criminal Justice Information Authority">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Restore, Reinvest, Renew (R3)">
+  <meta property="og:title" content="Accessibility Audit Report">
+  <meta property="og:description" content="axe-core accessibility audit report for ${escapeHTML(d.siteName)}, ${escapeHTML(d.siteOrg)}.">
+  <meta property="og:url" content="https://r3.illinois.gov/documentation/accessibility/">
+  <meta property="og:image" content="https://r3.illinois.gov/og-image.png">
+  <meta property="og:image:alt" content="R3 — Restore, Reinvest, Renew">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://r3.illinois.gov/og-image.png">
+  <script is:inline type="application/ld+json">${pageSchema(d)}</script>
   <style is:global>
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
