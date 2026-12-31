@@ -13,6 +13,12 @@ baselines behind them.
 
 ## 2026-12-31
 
+### Repository: an accessibility check on pull requests
+
+- `.github/workflows/accessibility.yml` compares the Netlify preview of each pull
+  request with the live site and lists the accessibility failures that are new.
+  It only reports; it does not block a merge. Nothing on the site changes.
+
 ### v1.0.21 — the accessibility report's page tags, and links in llms.txt
 
 - `/documentation/accessibility/` had no canonical address, preview tags, icon,

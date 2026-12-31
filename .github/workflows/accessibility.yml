@@ -1,0 +1,28 @@
+# Compares the Netlify preview of a pull request with the live site and lists
+# the accessibility failures (WCAG 2.1 A/AA) that are new. Report only: it never
+# blocks a merge. To make a new failure fail the check, add  block: "true".
+# How it works: https://github.com/cschweda/a11yblick/blob/main/docs/ci.md
+name: Accessibility
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  statuses: read # to find the preview Netlify made for this commit
+  pull-requests: write # to put the report on the pull request
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: New accessibility failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Pinned to the commit of a release.
+      - uses: cschweda/a11yblick/ci@8f2c6f1d544eddf1187fb3d4b67c88ebeb847f67 # v1.0.104
+        with:
+          live: https://r3.illinois.gov
