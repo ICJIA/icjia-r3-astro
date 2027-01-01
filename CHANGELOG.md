@@ -11,6 +11,13 @@ baselines behind them.
 
 ---
 
+## 2027-01-01
+
+### v1.0.23 — the Research Hub is asked on its new server
+
+The Research Hub moved from Strapi 3 to Strapi 5. Its articles are asked for the
+new way, at the new server's own address. The 12 articles are the same as before.
+
 ## 2026-12-31
 
 ### v1.0.22 — an accessibility check on pull requests

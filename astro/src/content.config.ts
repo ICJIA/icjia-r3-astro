@@ -315,7 +315,7 @@ const resources = defineCollection({
     })),
 });
 
-// ─── Hub loader factory (Strapi v3 — flat array, _id, no attributes wrapper) ─
+// ─── Hub loader factory (Strapi 5 — flat array, no attributes wrapper) ──────
 
 interface StrapiV3Item {
   _id: string;
@@ -341,13 +341,11 @@ function hubLoader(collectionName: string, query: string) {
 
 // ─── 5. hubArticles ────────────────────────────────────────────────────
 //
-// Research Hub at https://researchhub.icjia-api.cloud/graphql is Strapi v3.
+// Research Hub is Strapi 5 (moved from v3 on 2027-01-01; same answers).
 // Different response shape from R3 Strapi (v4):
 //   - Items live at data[name] (flat array, NOT data[name].data)
-//   - IDs are _id (MongoDB ObjectID), NOT id
+//   - `documentId` is the old _id, and is asked for under that name
 //   - No attributes wrapper (fields are flat on each item)
-//   - Filter syntax is `where: { tags_contains: [...] }`, NOT v4's `filters`
-//   - Pagination is `limit:` and `start:` (no pagination object wrapper)
 //   - `authors` is a JSON scalar (type "JSON") — no sub-selection allowed;
 //     the returned value is an array of {title, description} objects
 //
@@ -373,8 +371,8 @@ const hubArticles = defineCollection({
   loader: hubLoader(
     'articles',
     `query {
-      articles(where: { tags_contains: [${HUB_TAGS.map((t) => JSON.stringify(t)).join(', ')}] }, limit: 100) {
-        _id title slug abstract date
+      articles(filters: { or: [${HUB_TAGS.map((t) => `{ tags: { containsi: ${JSON.stringify(t)} } }`).join(', ')}] }, pagination: { limit: 100 }) {
+        _id: documentId title slug abstract date
         updatedAt createdAt
         tags
         authors

@@ -20,7 +20,7 @@
 import { HUB_TAGS } from '../src/lib/tags.js';
 
 const STRAPI_ORIGIN = 'https://r3.icjia-api.cloud';
-const HUB_ORIGIN = 'https://researchhub.icjia-api.cloud';
+const HUB_ORIGIN = 'https://researchhub5.icjia-api.cloud';
 const FETCH_TIMEOUT_MS = 30_000;
 
 interface GraphQLError { message: string }
@@ -143,8 +143,8 @@ const COLLECTIONS: CollectionDef[] = [
     kind: 'v3',
     gqlField: 'articles',
     query: `query {
-      articles(where: { tags_contains: [${HUB_TAGS.map((t) => JSON.stringify(t)).join(', ')}] }, limit: 100) {
-        _id title slug abstract date
+      articles(filters: { or: [${HUB_TAGS.map((t) => `{ tags: { containsi: ${JSON.stringify(t)} } }`).join(', ')}] }, pagination: { limit: 100 }) {
+        _id: documentId title slug abstract date
         updatedAt createdAt
         tags
         authors
