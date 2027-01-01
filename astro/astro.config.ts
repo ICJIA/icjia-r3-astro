@@ -87,7 +87,7 @@ export default defineConfig({
         context: 'client',
         access: 'public',
         url: true,
-        default: 'https://researchhub.icjia-api.cloud',
+        default: 'https://researchhub5.icjia-api.cloud',
       }),
       PUBLIC_BASE_URL: envField.string({
         context: 'client',

@@ -4,13 +4,13 @@
 // content.config.ts. Strict-on-failure: build dies loudly if Strapi or the
 // Research Hub returns non-200 or a GraphQL `errors[]` payload.
 //
-// R3 Strapi runs Strapi v4. Research Hub runs Strapi v3 with a different
+// R3 Strapi runs Strapi v4. Research Hub runs Strapi 5 with a different
 // response shape — see hubQuery vs strapiQuery below.
 
 const STRAPI_ORIGIN =
   import.meta.env.PUBLIC_API_BASE_URL ?? 'https://r3.icjia-api.cloud';
 const HUB_ORIGIN =
-  import.meta.env.PUBLIC_HUB_API_BASE_URL ?? 'https://researchhub.icjia-api.cloud';
+  import.meta.env.PUBLIC_HUB_API_BASE_URL ?? 'https://researchhub5.icjia-api.cloud';
 
 interface GraphQLError { message: string; }
 
@@ -75,7 +75,7 @@ export async function strapiQuery<T>(name: string, query: string): Promise<T[]> 
   return rows;
 }
 
-/** Run a GraphQL query against the Research Hub (Strapi v3). Returns the
+/** Run a GraphQL query against the Research Hub (Strapi 5). Returns the
  * flat row array under `data[name]`. Strict on failure: throws on HTTP
  * non-200, GraphQL `errors[]`, or unexpected response shape. */
 export async function hubQuery<T>(name: string, query: string): Promise<T[]> {

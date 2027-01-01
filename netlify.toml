@@ -67,7 +67,7 @@
     #                          form uses fetch, governed by connect-src; the
     #                          404 search form posts to /search/)
     #   frame-ancestors 'self' the CSP form of X-Frame-Options: SAMEORIGIN
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.icjia.cloud; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: https://r3.icjia-api.cloud; font-src 'self' data:; connect-src 'self' https://r3.icjia-api.cloud https://researchhub.icjia-api.cloud https://mail.icjia.cloud https://plausible.icjia.cloud; frame-src 'self' https://storymaps.arcgis.com https://arcgis.com https://*.arcgis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.icjia.cloud; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: https://r3.icjia-api.cloud; font-src 'self' data:; connect-src 'self' https://r3.icjia-api.cloud https://researchhub.icjia-api.cloud https://researchhub5.icjia-api.cloud https://mail.icjia.cloud https://plausible.icjia.cloud; frame-src 'self' https://storymaps.arcgis.com https://arcgis.com https://*.arcgis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 
 # Astro hashes asset filenames in /_astro/ so they can be cached forever.
 [[headers]]
